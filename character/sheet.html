@@ -1,0 +1,4 @@
+<body style="margin:0;background:#444"><script src="borges.js"></script><script>
+const list=[['sleep',.3,0],['idle',.1,0],['idle',.3,0],['listen',.6,0],['think',.3,0],['talk',.1,.1],['talk',.4,.5],['talk',.8,1],['oops',.2,0]];
+for(const a of list){const c=document.createElement('canvas');c.width=320;c.height=240;c.style='margin:3px;float:left';document.body.append(c);draw(c.getContext('2d'),...a)}
+</script>

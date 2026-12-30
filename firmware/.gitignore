@@ -1,0 +1,8 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+main/wifi_secrets.h
+board.log
+build.log
+build_character/

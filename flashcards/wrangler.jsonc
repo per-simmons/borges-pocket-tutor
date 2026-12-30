@@ -1,0 +1,10 @@
+{
+  "name": "borges-flashcards",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "borges-flashcards", "database_id": "YOUR_DATABASE_ID" }],
+  "observability": { "enabled": true }
+}

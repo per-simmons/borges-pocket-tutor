@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/cards/:path*", "destination": "https://YOUR-FLASHCARDS.workers.dev/cards/:path*" },
+    { "source": "/notes/:path*", "destination": "https://YOUR-FLASHCARDS.workers.dev/notes/:path*" }
+  ]
+}

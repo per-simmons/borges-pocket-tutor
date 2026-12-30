@@ -1,0 +1,36 @@
+<svg viewBox="-300 -290 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Borges, a tiger in round glasses and an Argentina jersey, with one eyebrow raised">
+      <rect x="-300" y="-290" width="600" height="600" fill="#FFC41F"/><defs>
+        <clipPath id="shirt"><path d="M-232 312C-222 222-150 176 0 176S222 222 232 312Z"/></clipPath>
+        <clipPath id="eyeL"><ellipse cx="-88" cy="-28" rx="45" ry="43"/></clipPath>
+        <clipPath id="eyeR"><ellipse cx="88" cy="-28" rx="45" ry="43"/></clipPath>
+      </defs>
+      <g stroke="#2A0A3C" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+        <g clip-path="url(#shirt)"><rect x="-240" y="160" width="480" height="180" fill="#FFF6FA" stroke="none"/>
+          <g fill="#62CBFF" stroke="none"><rect x="-222" y="160" width="62" height="180"/><rect x="-98" y="160" width="62" height="180"/><rect x="36" y="160" width="62" height="180"/><rect x="160" y="160" width="62" height="180"/></g></g>
+        <path d="M-232 312C-222 222-150 176 0 176S222 222 232 312Z" fill="none"/>
+        <g class="ear"><circle cx="-164" cy="-184" r="66" fill="#FF7A1C"/><circle cx="-164" cy="-180" r="32" fill="#FF4B93"/></g>
+        <g class="ear"><circle cx="164" cy="-184" r="66" fill="#FF7A1C"/><circle cx="164" cy="-180" r="32" fill="#FF4B93"/></g>
+        <path d="M0-232C116-232 208-170 224-62C230-22 246 10 260 46C234 52 220 78 206 112C178 170 96 214 0 214S-178 170-206 112C-220 78-234 52-260 46C-246 10-230-22-224-62C-208-170-116-232 0-232Z" fill="#FF7A1C"/>
+        <g fill="#2A0A3C" stroke="none">
+          <path d="M-15-226Q0-128 15-226Z"/><path d="M-68-220Q-34-128-32-222Z"/><path d="M68-220Q34-128 32-222Z"/>
+          <path d="M-222-70Q-172-52-150-66Q-178-84-218-94Z"/><path d="M222-70Q172-52 150-66Q178-84 218-94Z"/>
+          <path d="M-246 6Q-190 24-164 12Q-194-6-233-20Z"/><path d="M246 6Q190 24 164 12Q194-6 233-20Z"/>
+          <path d="M-196 128Q-160 122-146 98Q-176 98-207 108Z"/><path d="M196 128Q160 122 146 98Q176 98 207 108Z"/>
+        </g>
+        <path id="jaw" d="M-52 116Q0 128 52 116Q46 148 0 148T-52 116Z" fill="#FFF6FA"/>
+        <g id="mouth"><path id="mouthShape" d="M-34 112Q0 126 34 112Q30 122 0 124T-34 112Z" fill="#7A0F2F"/></g>
+        <path d="M0 62C30 34 128 44 128 90C128 130 66 142 0 112C-66 142-128 130-128 90C-128 44-30 34 0 62Z" fill="#FFF6FA"/>
+        <path d="M-36 42Q0 26 36 42Q30 74 0 80Q-30 74-36 42Z" fill="#FF4B93"/><path d="M0 82V110" fill="none"/>
+        <g fill="#2A0A3C" stroke="none"><circle cx="-62" cy="88" r="6"/><circle cx="-84" cy="102" r="6"/><circle cx="-90" cy="78" r="6"/><circle cx="62" cy="88" r="6"/><circle cx="84" cy="102" r="6"/><circle cx="90" cy="78" r="6"/></g>
+        <g fill="none" stroke-width="7"><path d="M-138 84Q-210 74-276 100M-136 104Q-200 110-262 146M138 84Q210 74 276 100M136 104Q200 110 262 146"/></g>
+        <circle cx="-88" cy="-28" r="68" fill="#62CBFF"/><circle cx="88" cy="-28" r="68" fill="#62CBFF"/>
+        <g stroke-width="8"><ellipse cx="-88" cy="-28" rx="45" ry="43" fill="#FFF6FA"/><ellipse cx="88" cy="-28" rx="45" ry="43" fill="#FFF6FA"/></g>
+        <g stroke="none">
+          <g clip-path="url(#eyeL)"><g class="pupil"><circle cx="-84" cy="-22" r="22" fill="#2A0A3C"/><circle cx="-76" cy="-31" r="7" fill="#FFF6FA"/></g><path d="M-140-80H-36V-44Q-88-52-140-34Z" fill="#FF7A1C" stroke="#2A0A3C" stroke-width="8"/></g>
+          <g clip-path="url(#eyeR)"><g class="pupil"><circle cx="84" cy="-22" r="22" fill="#2A0A3C"/><circle cx="92" cy="-31" r="7" fill="#FFF6FA"/></g><path d="M140-80H36V-52Q88-60 140-42Z" fill="#FF7A1C" stroke="#2A0A3C" stroke-width="8"/></g>
+          </g>
+        <path d="M-20-32Q0-46 20-32" fill="none" stroke-width="13"/>
+        <g stroke-width="24" fill="none"><path d="M-148-118Q-92-136-42-108"/><path id="browR" d="M42-108Q92-136 148-118"/></g>
+        <g><path d="M0 214L-84 178Q-100 218-84 258Z" fill="#FF4B93"/><path d="M0 214L84 178Q100 218 84 258Z" fill="#FF4B93"/><rect x="-22" y="190" width="44" height="48" rx="14" fill="#FFC41F"/></g>
+      </g>
+    </svg>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borges, the strict pocket Spanish tutor</title>
+<meta name="description" content="Talk out loud with Borges, an AI tutor who speaks Argentine Spanish, keeps a list of your mistakes and reads it back at the end.">
+<meta name="theme-color" content="#FFC41F">
+<meta property="og:title" content="Borges, the strict pocket Spanish tutor">
+<meta property="og:description" content="Talk out loud. He speaks Argentine. He is keeping a list.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/borges.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400..800&family=Chango&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yolk:#FFC41F; --pink:#FF4B93; --tiger:#FF7A1C; --celeste:#62CBFF; --ink:#2A0A3C; --milk:#FFF6FA; --red:#E3122F;
+  --display:"Chango","Arial Black",sans-serif; --body:"Asap","Trebuchet MS",sans-serif;
+  --pad:clamp(20px,5vw,80px); --line:5px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:500 clamp(17px,1.25vw,20px)/1.5 var(--body);color:var(--ink);background:var(--yolk);overflow-x:hidden}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
+h2{font-size:clamp(36px,5.6vw,88px);line-height:1}
+p{text-wrap:pretty;max-width:34em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px;border-radius:12px}
+section,header{position:relative}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(28px,5vw,80px);display:block;pointer-events:none}
+
+/* buttons */
+.big{display:inline-flex;align-items:center;gap:.6em;background:var(--ink);color:var(--yolk);font-family:var(--display);
+  font-size:clamp(20px,1.9vw,30px);line-height:1;padding:.85em 1.2em;border-radius:99px;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s}
+.big:hover{transform:rotate(-2deg) scale(1.05);background:#43125F}
+.big:active{transform:scale(.97)}
+.big svg{width:1.1em;height:1.1em;flex:none}
+.text{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;padding:10px 4px}
+.text:hover{text-decoration-color:var(--pink)}
+
+/* hero */
+.hero{min-height:min(100svh,1000px);padding:clamp(20px,3vw,40px) var(--pad) clamp(90px,10vw,150px);display:grid;grid-template-columns:1.02fr 1fr;align-items:center;overflow:hidden;isolation:isolate}
+#rings{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero-copy{position:relative;z-index:2}
+h1{font-size:clamp(72px,12.4vw,218px);line-height:.84;letter-spacing:-.02em;color:var(--milk);-webkit-text-stroke:clamp(8px,.95vw,16px) var(--ink);paint-order:stroke fill;
+  text-shadow:.02em .02em 0 var(--ink),.035em .035em 0 var(--ink),.05em .05em 0 var(--ink),.065em .065em 0 var(--ink),.08em .08em 0 var(--ink)}
+h1 span{display:block}
+h1 span+span{margin-left:.42em;color:var(--pink)}
+.lede{margin:clamp(28px,3vw,48px) 0 clamp(22px,2vw,32px);font-size:clamp(18px,1.55vw,25px);line-height:1.4;font-weight:600;max-width:23em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+#stage{position:relative;justify-self:center;width:min(100%,680px)}
+#tiger{display:block;width:100%;height:auto;overflow:visible}
+#status{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;background:var(--milk);border:var(--line) solid var(--ink);border-radius:99px;padding:.35em 1.1em;font-weight:700}
+#lids{transform-origin:0 -40px;animation:blink 5.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96.5%{transform:scaleY(1)}}
+#browR{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+#stage:not([data-state=speaking]) #browR{transform:translateY(-20px) rotate(-5deg)}
+.ear{transition:transform .3s cubic-bezier(.3,2,.5,1)}
+#stage[data-state=listening] .ear{transform:translateY(-14px)}
+
+/* lesson */
+.lesson{background:var(--ink);color:var(--milk);padding:clamp(70px,8vw,130px) var(--pad) clamp(120px,14vw,210px);display:grid;grid-template-columns:.8fr 1fr;gap:clamp(36px,6vw,110px);align-items:start}
+.lesson h2{color:var(--yolk);font-size:clamp(36px,4.5vw,72px)}
+.lesson :focus-visible{outline-color:var(--celeste)}
+.lesson p.intro{margin-top:26px}
+.chat{list-style:none;padding:0;display:grid;gap:14px;font-size:clamp(18px,1.5vw,23px);line-height:1.35}
+.chat li{max-width:85%;padding:.7em 1.05em;border-radius:28px}
+.chat .b{background:var(--tiger);color:var(--ink);border-bottom-left-radius:4px;justify-self:start;font-weight:700}
+.chat .y{background:var(--milk);color:var(--ink);border-bottom-right-radius:4px;justify-self:end}
+.fix{display:block;font-weight:800;color:var(--red);max-height:0;opacity:0;transform:translateY(-8px) rotate(-1deg);transition:max-height .5s,opacity .35s,transform .45s cubic-bezier(.3,1.8,.5,1);transition-delay:calc(var(--i)*.35s);overflow:hidden}
+.bad{background:linear-gradient(var(--red),var(--red)) 0 56%/0 3px no-repeat;transition:background-size .4s;transition-delay:calc(var(--i)*.35s)}
+.over .bad{background-size:100% 3px}
+.over .fix{max-height:3.2em;opacity:1;transform:none}
+.verdict{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:flex-end}
+.verdict .big{background:var(--yolk);color:var(--ink)}
+.verdict .big:hover{background:var(--celeste)}
+#tally{font-weight:700}
+
+/* vos */
+.vos{background:var(--pink);padding:clamp(50px,6vw,100px) var(--pad) clamp(130px,14vw,220px);text-align:center}
+.vos h2,.vos>p{margin-inline:auto}
+.vos>p{margin-top:20px;font-weight:600}
+.verbs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:36px 0 10px}
+.verbs button{min-height:48px;padding:.4em 1.1em;border-radius:99px;border:var(--line) solid var(--ink);font-weight:700;transition:transform .2s}
+.verbs button:hover{transform:translateY(-4px)}
+.verbs [aria-pressed=true]{background:var(--ink);color:var(--yolk)}
+.tu{font-size:clamp(24px,3vw,46px);font-weight:700;margin-top:30px}
+.tu s{text-decoration-thickness:.12em;text-decoration-color:var(--ink)}
+.forma{font-family:var(--display);font-size:clamp(52px,14vw,240px);line-height:1.12;color:var(--yolk);-webkit-text-stroke:clamp(7px,.95vw,16px) var(--ink);paint-order:stroke fill;white-space:nowrap}
+.forma i{display:inline-block;font-style:normal;animation:drop .55s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--n)*45ms)}
+.forma i.hit{color:var(--celeste)}
+@keyframes drop{from{transform:translateY(-.55em) rotate(-14deg);opacity:0}}
+.eg{font-size:clamp(20px,2vw,30px);font-weight:700;max-width:none}
+.eg em{font-style:normal;font-weight:500;display:block;font-size:.8em}
+
+/* bus */
+.calle{background:var(--celeste);padding:clamp(50px,6vw,100px) var(--pad) clamp(130px,13vw,200px)}
+.calle>p{margin-top:20px;font-weight:600}
+.bus{position:relative;margin-top:clamp(36px,4vw,64px);max-width:1280px;margin-inline:auto}
+.body{position:relative;background:var(--tiger);border:var(--line) solid var(--ink);border-radius:56px 90px 26px 26px;padding:clamp(16px,2.2vw,34px);padding-bottom:clamp(70px,8vw,120px);overflow:hidden}
+.body:after{content:"";position:absolute;left:0;right:0;bottom:clamp(26px,3vw,44px);height:clamp(22px,2.6vw,38px);background:var(--milk);border-block:var(--line) solid var(--ink)}
+.sign{background:var(--ink);color:var(--yolk);border-radius:26px;padding:.75em 1.2em;font-size:clamp(18px,2vw,30px);font-weight:700;line-height:1.3;min-height:4.6em;display:flex;flex-direction:column;justify-content:center}
+.sign b{font-family:var(--display);font-weight:400;color:var(--celeste)}
+.sign span{color:var(--milk);font-weight:500;font-size:.82em}
+.win{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px);margin-top:clamp(14px,1.6vw,24px)}
+.win button{background:var(--milk);border:var(--line) solid var(--ink);border-radius:22px;font-family:var(--display);font-size:clamp(17px,2.2vw,36px);min-height:clamp(74px,8.5vw,130px);padding:4px;transition:background .15s,transform .25s cubic-bezier(.3,1.8,.5,1)}
+.win button:hover{background:var(--yolk);transform:rotate(-2deg)}
+.win [aria-pressed=true]{background:var(--pink)}
+.wheels{display:flex;justify-content:space-between;padding-inline:9%;margin-top:clamp(-66px,-4.4vw,-34px);position:relative}
+.wheels svg{width:clamp(78px,10vw,150px);height:auto;transition:transform .9s cubic-bezier(.3,1.2,.5,1)}
+
+/* out */
+.out{background:var(--tiger);padding:clamp(50px,6vw,100px) var(--pad) 190px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,110px);align-items:center}
+.out .big{margin-top:34px}
+.out h2{font-size:clamp(48px,7.6vw,128px)}
+.say{list-style:none;padding:0}
+.say li{padding:18px 0;border-bottom:var(--line) solid var(--ink)}
+.say li:last-child{border:0}
+.say b{display:block;font-size:clamp(20px,2vw,30px);line-height:1.25;font-weight:800}
+.small{margin-top:26px;font-size:16px}
+noscript{display:block;font-weight:700}
+
+/* ElevenLabs widget, themed through its own CSS variables */
+elevenlabs-convai{
+  --el-base:#FFF6FA; --el-base-hover:#FFE3EF; --el-base-active:#FFCFE3; --el-base-border:#2A0A3C; --el-base-subtle:#6B4A7C; --el-base-primary:#2A0A3C;
+  --el-accent:#2A0A3C; --el-accent-hover:#43125F; --el-accent-active:#5A1C7D; --el-accent-primary:#FFC41F;
+  --el-launcher-base:#FFF6FA; --el-launcher-base-hover:#FFE3EF; --el-launcher-base-active:#FFCFE3; --el-launcher-base-border:#2A0A3C; --el-launcher-base-subtle:#6B4A7C; --el-launcher-base-primary:#2A0A3C;
+  --el-launcher-accent:#2A0A3C; --el-launcher-accent-hover:#43125F; --el-launcher-accent-active:#5A1C7D; --el-launcher-accent-primary:#FFC41F;
+}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:6px;padding-top:34px}
+  h1{font-size:clamp(60px,20.5vw,170px)}
+  #stage{width:min(88%,430px);margin-top:84px}
+
+  .lesson,.out{grid-template-columns:1fr}
+  .win{grid-template-columns:repeat(2,1fr)}
+  .win button{font-size:22px}
+  .body{border-radius:40px 60px 22px 22px}
+  .sign{min-height:6em}
+}
+/* the hero already has a call button, so on small screens the floating one waits until you scroll or tap */
+@media (max-width:860px),(max-height:780px){elevenlabs-convai.tucked{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  #lids{transform:scaleY(0)}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="rings" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <h1 lang="es"><span>Hablá,</span><span>che.</span></h1>
+    <p class="lede">Borges is a pocket Spanish tutor you talk to out loud. He speaks the way people speak in Argentina, and he is keeping a list of your mistakes.</p>
+    <div class="cta">
+      <button class="big" data-call><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M4 11a8 8 0 0 0 16 0M12 19v3"/></svg>Call Borges</button>
+      <button class="text" data-type>Type to him instead</button>
+    </div>
+  </div>
+  <div id="stage" data-state="idle">
+    <!--TIGER-->
+    <svg id="tiger" viewBox="-300 -290 600 610" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Borges, a tiger in round glasses and an Argentina jersey, with one eyebrow raised">
+      <defs>
+        <clipPath id="shirt"><path d="M-232 312C-222 222-150 176 0 176S222 222 232 312Z"/></clipPath>
+        <clipPath id="eyeL"><ellipse cx="-88" cy="-28" rx="45" ry="43"/></clipPath>
+        <clipPath id="eyeR"><ellipse cx="88" cy="-28" rx="45" ry="43"/></clipPath>
+      </defs>
+      <g stroke="#2A0A3C" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+        <g clip-path="url(#shirt)"><rect x="-240" y="160" width="480" height="180" fill="#FFF6FA" stroke="none"/>
+          <g fill="#62CBFF" stroke="none"><rect x="-222" y="160" width="62" height="180"/><rect x="-98" y="160" width="62" height="180"/><rect x="36" y="160" width="62" height="180"/><rect x="160" y="160" width="62" height="180"/></g></g>
+        <path d="M-232 312C-222 222-150 176 0 176S222 222 232 312Z" fill="none"/>
+        <g class="ear"><circle cx="-164" cy="-184" r="66" fill="#FF7A1C"/><circle cx="-164" cy="-180" r="32" fill="#FF4B93"/></g>
+        <g class="ear"><circle cx="164" cy="-184" r="66" fill="#FF7A1C"/><circle cx="164" cy="-180" r="32" fill="#FF4B93"/></g>
+        <path d="M0-232C116-232 208-170 224-62C230-22 246 10 260 46C234 52 220 78 206 112C178 170 96 214 0 214S-178 170-206 112C-220 78-234 52-260 46C-246 10-230-22-224-62C-208-170-116-232 0-232Z" fill="#FF7A1C"/>
+        <g fill="#2A0A3C" stroke="none">
+          <path d="M-15-226Q0-128 15-226Z"/><path d="M-68-220Q-34-128-32-222Z"/><path d="M68-220Q34-128 32-222Z"/>
+          <path d="M-222-70Q-172-52-150-66Q-178-84-218-94Z"/><path d="M222-70Q172-52 150-66Q178-84 218-94Z"/>
+          <path d="M-246 6Q-190 24-164 12Q-194-6-233-20Z"/><path d="M246 6Q190 24 164 12Q194-6 233-20Z"/>
+          <path d="M-196 128Q-160 122-146 98Q-176 98-207 108Z"/><path d="M196 128Q160 122 146 98Q176 98 207 108Z"/>
+        </g>
+        <path id="jaw" d="M-52 116Q0 128 52 116Q46 148 0 148T-52 116Z" fill="#FFF6FA"/>
+        <g id="mouth"><path id="mouthShape" d="M-34 112Q0 126 34 112Q30 122 0 124T-34 112Z" fill="#7A0F2F"/></g>
+        <path d="M0 62C30 34 128 44 128 90C128 130 66 142 0 112C-66 142-128 130-128 90C-128 44-30 34 0 62Z" fill="#FFF6FA"/>
+        <path d="M-36 42Q0 26 36 42Q30 74 0 80Q-30 74-36 42Z" fill="#FF4B93"/><path d="M0 82V110" fill="none"/>
+        <g fill="#2A0A3C" stroke="none"><circle cx="-62" cy="88" r="6"/><circle cx="-84" cy="102" r="6"/><circle cx="-90" cy="78" r="6"/><circle cx="62" cy="88" r="6"/><circle cx="84" cy="102" r="6"/><circle cx="90" cy="78" r="6"/></g>
+        <g fill="none" stroke-width="7"><path d="M-138 84Q-210 74-276 100M-136 104Q-200 110-262 146M138 84Q210 74 276 100M136 104Q200 110 262 146"/></g>
+        <circle cx="-88" cy="-28" r="68" fill="#62CBFF"/><circle cx="88" cy="-28" r="68" fill="#62CBFF"/>
+        <g stroke-width="8"><ellipse cx="-88" cy="-28" rx="45" ry="43" fill="#FFF6FA"/><ellipse cx="88" cy="-28" rx="45" ry="43" fill="#FFF6FA"/></g>
+        <g stroke="none">
+          <g clip-path="url(#eyeL)"><g class="pupil"><circle cx="-84" cy="-22" r="22" fill="#2A0A3C"/><circle cx="-76" cy="-31" r="7" fill="#FFF6FA"/></g><path d="M-140-80H-36V-44Q-88-52-140-34Z" fill="#FF7A1C" stroke="#2A0A3C" stroke-width="8"/></g>
+          <g clip-path="url(#eyeR)"><g class="pupil"><circle cx="84" cy="-22" r="22" fill="#2A0A3C"/><circle cx="92" cy="-31" r="7" fill="#FFF6FA"/></g><path d="M140-80H36V-52Q88-60 140-42Z" fill="#FF7A1C" stroke="#2A0A3C" stroke-width="8"/></g>
+          <g id="lids" transform-origin="0 -72"><g clip-path="url(#eyeL)"><rect x="-140" y="-76" width="104" height="98" fill="#FF7A1C"/></g><g clip-path="url(#eyeR)"><rect x="36" y="-76" width="104" height="98" fill="#FF7A1C"/></g></g>
+        </g>
+        <path d="M-20-32Q0-46 20-32" fill="none" stroke-width="13"/>
+        <g stroke-width="24" fill="none"><path d="M-148-118Q-92-136-42-108"/><path id="browR" d="M42-108Q92-136 148-118"/></g>
+        <g><path d="M0 214L-84 178Q-100 218-84 258Z" fill="#FF4B93"/><path d="M0 214L84 178Q100 218 84 258Z" fill="#FF4B93"/><rect x="-22" y="190" width="44" height="48" rx="14" fill="#FFC41F"/></g>
+      </g>
+    </svg>
+    <!--/TIGER-->
+    <div id="status" role="status">Waiting. Not patiently.</div>
+  </div>
+</header>
+
+<main>
+<section class="lesson" id="lesson">
+  <svg class="wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#2A0A3C" d="M0 80V44C100 0 200 0 300 40S500 84 600 42S800 0 900 40S1100 84 1200 40V80Z"/></svg>
+  <div>
+    <h2>He lets you finish. Then he reads the list.</h2>
+    <p class="intro">Borges won’t cut you off mid-sentence, and he won’t clap for a wrong one either. Say the lesson is over and you get every mistake back, each with the right way to say it.</p>
+  </div>
+  <div id="demo">
+    <ol class="chat" lang="es">
+      <li class="b">¿Qué hiciste ayer?</li>
+      <li class="y" style="--i:0"><span class="bad">Ayer yo voy</span> al cine con mi hermano.<span class="fix" aria-hidden="true">Ayer fui</span></li>
+      <li class="b">¿Y te gustó la película?</li>
+      <li class="y" style="--i:1">Sí, pero <span class="bad">yo fui muy asustado.</span><span class="fix" aria-hidden="true">estaba muy asustado</span></li>
+      <li class="b">¿Cuántos años tiene tu hermano?</li>
+      <li class="y" style="--i:2"><span class="bad">Él es veinte años.</span><span class="fix" aria-hidden="true">Tiene veinte años</span></li>
+    </ol>
+    <div class="verdict"><span id="tally" role="status">He has noticed three things.</span><button class="big" id="over" aria-pressed="false">The lesson is over</button></div>
+  </div>
+</section>
+
+<section class="vos" id="vos">
+  <svg class="wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#FF4B93" d="M0 80V20C150 90 250 70 400 30S650 0 780 44S1050 80 1200 14V80Z"/></svg>
+  <h2>Forget <span lang="es">tú</span></h2>
+  <p>In Argentina you call a friend <b lang="es">vos</b>, and the verb changes with it. Pick one.</p>
+  <div class="verbs" id="verbs" role="group" aria-label="Choose a verb" lang="es"></div>
+  <div aria-live="polite">
+    <p class="tu" lang="es" style="margin-inline:auto"><s id="tuForm"></s></p>
+    <div class="forma" id="vosForm" lang="es"></div>
+    <p class="eg" id="eg"></p>
+  </div>
+</section>
+
+<section class="calle" id="calle">
+  <svg class="wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#62CBFF" d="M0 80V44C100 0 200 0 300 40S500 84 600 42S800 0 900 40S1100 84 1200 40V80Z"/></svg>
+  <h2>Words your textbook left at the bus stop</h2>
+  <p>Tap a window and the sign tells you what it means.</p>
+  <div class="bus">
+    <div class="body">
+      <div class="sign" id="sign" role="status"></div>
+      <div class="win" id="win" role="group" aria-label="Argentine slang" lang="es"></div>
+    </div>
+    <div class="wheels" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2A0A3C"/><circle cx="50" cy="50" r="27" fill="#FFC41F"/><path d="M50 23V77M23 50H77M31 31L69 69M69 31L31 69" stroke="#2A0A3C" stroke-width="6"/><circle cx="50" cy="50" r="9" fill="#FF4B93"/></svg>
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#2A0A3C"/><circle cx="50" cy="50" r="27" fill="#FFC41F"/><path d="M50 23V77M23 50H77M31 31L69 69M69 31L31 69" stroke="#2A0A3C" stroke-width="6"/><circle cx="50" cy="50" r="9" fill="#FF4B93"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="out" id="call">
+  <svg class="wave" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#FF7A1C" d="M0 80V20C150 90 250 70 400 30S650 0 780 44S1050 80 1200 14V80Z"/></svg>
+  <div>
+    <h2 lang="es">Dale, llamalo.</h2>
+    <button class="big" data-call>Call Borges</button>
+    <p class="small">Borges is an AI. Calls run up to 10 minutes and are recorded, so keep the state secrets in English.</p>
+    <noscript>Borges needs JavaScript and a microphone to talk.</noscript>
+  </div>
+  <ul class="say">
+    <li><b>“<span lang="es">¿Cómo se dice</span> ‘awkward’?”</b>You get the word, then the word in a sentence.</li>
+    <li><b>“Did I say that right?”</b>The one time he corrects you on the spot.</li>
+    <li><b>“I’m lost.”</b>He switches to English, explains, then drags you back.</li>
+    <li><b>“The lesson is over.”</b>Here comes the list.</li>
+  </ul>
+</section>
+</main>
+
+<!-- ElevenLabs agent -->
+<elevenlabs-convai
+  agent-id="YOUR_AGENT_ID"
+  placement="bottom-left"
+  avatar-image-url="/borges.svg"
+  text-contents='{"main_label":"Borges is waiting","start_call":"Call Borges","new_call":"Call again","end_call":"Hang up","listening_status":"He is listening","speaking_status":"Borges is talking","input_placeholder":"Write to Borges..."}'></elevenlabs-convai>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const stage = $('#stage'), status = $('#status'), widget = $('elevenlabs-convai');
+
+/* ---------- the call ---------- */
+const lines = {idle:'Waiting. Not patiently.', connecting:'Picking up…', listening:'Go on. He’s listening.', speaking:'Borges is talking.', done:'Same time tomorrow.'};
+let state = 'idle', level = 0, queue = [], playhead = 0;
+function setState(s){ if (s === state) return; state = s; stage.dataset.state = s; status.textContent = lines[s]; }
+
+const widgetButton = label => widget.shadowRoot && $$('button', widget.shadowRoot).find(b => (b.getAttribute('aria-label') || b.textContent).trim() === label);
+let engaged = false;
+const tuck = heroSeen => widget.classList.toggle('tucked', heroSeen && !engaged);
+const engage = () => { engaged = true; tuck(false); };
+const expand = () => document.dispatchEvent(new CustomEvent('elevenlabs-agent:expand', {detail:{action:'expand'}}));
+$$('[data-call]').forEach(b => b.onclick = () => {
+  engage();
+  const start = widgetButton('Call Borges') || widgetButton('Call again');
+  start ? start.click() : expand();
+});
+$('[data-type]').onclick = () => { engage(); expand(); };
+new IntersectionObserver(([e]) => tuck(e.isIntersecting), {threshold:.25}).observe($('.hero'));
+
+/* The widget hands us its session config; onConnect and onAudio pass straight through.
+   Audio is base64 PCM16 at 16 kHz, so its loudness can drive the mouth and the rings. */
+widget.addEventListener('elevenlabs-convai:call', e => {
+  queue = []; playhead = 0; setState('connecting');
+  const c = e.detail.config, {onConnect, onAudio} = c;
+  c.onConnect = (...a) => { setState('listening'); watchCall(); onConnect?.(...a); };
+  c.onAudio = b64 => { feed(b64); onAudio?.(b64); };
+});
+function feed(b64){
+  const bytes = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+  const pcm = new Int16Array(bytes.buffer, 0, bytes.length >> 1), step = 800; // 50 ms
+  playhead = Math.max(playhead, performance.now() + 60);
+  for (let i = 0; i < pcm.length; i += step){
+    let sum = 0; const end = Math.min(i + step, pcm.length);
+    for (let j = i; j < end; j++) sum += pcm[j] * pcm[j];
+    queue.push([playhead, Math.min(1, Math.sqrt(sum / (end - i)) / 5200)]);
+    playhead += (end - i) / 16;
+  }
+}
+let watcher;
+function watchCall(){
+  clearInterval(watcher); let gone = 0;
+  watcher = setInterval(() => {
+    const text = widget.shadowRoot?.textContent || '';
+    if (text.includes('He is listening') && queue.length && queue[0][0] < performance.now() - 200) queue = [];
+    gone = widgetButton('Hang up') ? 0 : gone + 1;
+    if (gone > 5){ clearInterval(watcher); queue = []; setState('done'); }
+  }, 300);
+}
+
+/* ---------- tiger ---------- */
+const mouth = $('#mouthShape'), jaw = $('#jaw'), pupils = $$('.pupil');
+let px = 0, py = 0, tx = 0, ty = 0;
+addEventListener('pointermove', e => {
+  const r = stage.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height * .42;
+  const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260); tx = dx / d * 17 * m; ty = dy / d * 13 * m;
+}, {passive:true});
+function drawTiger(){
+  px += (tx - px) * .16; py += (ty - py) * .16;
+  pupils.forEach(p => p.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)})`));
+  const o = level * 52, w = 34 + level * 18;
+  mouth.setAttribute('d', `M${-w} 112Q0 126 ${w} 112Q${w - 4} ${122 + o * 1.25} 0 ${124 + o * 1.25}T${-w} 112Z`);
+  jaw.setAttribute('d', `M${-52 - level * 16} 116Q0 128 ${52 + level * 16} 116Q${46 + level * 16} ${148 + o * 1.3} 0 ${148 + o * 1.3}T${-52 - level * 16} 116Z`);
+}
+
+/* ---------- rings ---------- */
+const cv = $('#rings'), g = cv.getContext('2d'), hero = $('.hero');
+const cols = ['#FF4B93','#2A0A3C','#FF7A1C','#62CBFF','#2A0A3C','#FF4B93','#FFF6FA','#2A0A3C','#62CBFF'];
+let W, H, cx, cy, R;
+function size(){
+  const h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  W = h.width; H = h.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = s.left - h.left + s.width / 2; cy = s.top - h.top + s.height * .47; R = s.width * (W > 860 ? .86 : .66);
+}
+function drawRings(t){
+  g.clearRect(0, 0, W, H);
+  cols.forEach((c, i) => {
+    const r = R * (1 - i * .078), amp = R * (.034 + level * .05), ph = t * .0007 * (i % 2 ? 1 : -1) + i * .5;
+    g.beginPath();
+    for (let a = 0; a <= 120; a++){
+      const th = a / 120 * Math.PI * 2, q = r + Math.sin(th * 7 + ph * 2) * amp + Math.sin(th * 3 - ph) * amp * .7;
+      g.lineTo(cx + Math.cos(th) * q, cy + Math.sin(th) * q);
+    }
+    g.closePath(); g.fillStyle = c; g.fill();
+  });
+}
+let visible = true, raf = 0;
+function frame(t){
+  let target = 0; const now = performance.now();
+  while (queue.length > 1 && queue[1][0] <= now) queue.shift();
+  if (queue.length && queue[0][0] <= now){ target = queue[0][1]; if (queue.length === 1 && now - queue[0][0] > 80){ queue = []; target = 0; } }
+  level += (target - level) * .4;
+  if (state === 'listening' && queue.length) setState('speaking');
+  else if (state === 'speaking' && !queue.length) setState('listening');
+  drawTiger(); if (!calm.matches) drawRings(t);
+  raf = visible ? requestAnimationFrame(frame) : 0;
+}
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(hero);
+const relayout = () => { size(); drawRings(0); };
+new ResizeObserver(relayout).observe(hero); document.fonts?.ready.then(relayout); relayout();
+raf = requestAnimationFrame(frame);
+
+/* ---------- lesson ---------- */
+const demo = $('#demo'), over = $('#over');
+over.onclick = () => {
+  const on = demo.classList.toggle('over');
+  over.setAttribute('aria-pressed', on); over.textContent = on ? 'Again' : 'The lesson is over';
+  $('#tally').textContent = on ? 'By the way, you made these mistakes.' : 'He has noticed three things.';
+  $$('.fix', demo).forEach(f => f.setAttribute('aria-hidden', !on));
+};
+
+/* ---------- vos ---------- */
+const verbs = [
+  ['tener','tienes','ten|és','¿Tenés hambre?','Are you hungry?'],
+  ['ser','eres','|sos','¿De dónde sos?','Where are you from?'],
+  ['querer','quieres','quer|és','¿Querés un mate?','Want a mate?'],
+  ['poder','puedes','pod|és','¿Podés repetir?','Can you say that again?'],
+  ['hablar','hablas','habl|ás','Hablás muy rápido.','You talk very fast.'],
+  ['venir','vienes','ven|ís','¿Venís mañana?','Are you coming tomorrow?'],
+  ['decir','dices','dec|ís','¿Qué decís?','What are you saying?']];
+function verb(i){
+  const [, tu, vos, es, en] = verbs[i], [stem, end] = vos.split('|');
+  $('#tuForm').textContent = 'tú ' + tu;
+  const box = $('#vosForm'); box.replaceChildren(); box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'vos ' + stem + end);
+  [...stem].concat([...end]).forEach((ch, n) => { const l = document.createElement('i'); l.textContent = ch; l.style.setProperty('--n', n); if (n >= stem.length) l.className = 'hit'; box.append(l); });
+  const s = document.createElement('span'), m = document.createElement('em'); s.lang = 'es'; s.textContent = es; m.textContent = en; $('#eg').replaceChildren(s, m);
+  $$('#verbs button').forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+}
+verbs.forEach(([v], i) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => verb(i); $('#verbs').append(b); });
+verb(0);
+
+/* ---------- bus ---------- */
+const slang = [
+  ['guita','money, cash','No tengo guita.','I’m broke.'],
+  ['laburo','work, a job','Tengo mucho laburo.','I’ve got loads of work.'],
+  ['bondi','the city bus','Perdí el bondi.','I missed the bus.'],
+  ['fiaca','can’t-be-bothered laziness','Me da fiaca.','I can’t be bothered.'],
+  ['posta','for real','¿Posta?','Seriously?'],
+  ['morfar','to eat','¿Vamos a morfar?','Shall we go eat?'],
+  ['pibe','kid, guy','Es un buen pibe.','He’s a good guy.'],
+  ['quilombo','a total mess','¡Qué quilombo!','What a mess!']];
+let spin = 0;
+function board(i, roll){
+  const [w, m, es, en] = slang[i], b = document.createElement('b'), a = document.createElement('div'), s = document.createElement('span'), q = document.createElement('i');
+  b.textContent = w; b.lang = 'es'; a.append(b, ' = ' + m); q.lang = 'es'; q.style.fontStyle = 'normal'; q.textContent = es; s.append(q, ' ' + en); $('#sign').replaceChildren(a, s);
+  $$('#win button').forEach((x, n) => x.setAttribute('aria-pressed', n === i));
+  if (roll){ spin += 220; $$('.wheels svg').forEach(x => x.style.transform = `rotate(${spin}deg)`); }
+}
+slang.forEach(([w], i) => { const b = document.createElement('button'); b.textContent = w; b.onclick = () => board(i, true); $('#win').append(b); });
+board(2);
+})();
+</script>
+</body>
+</html>

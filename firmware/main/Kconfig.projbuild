@@ -1,0 +1,22 @@
+menu "Borges"
+    config LK_EXAMPLE_CODEC_BOARD_TYPE
+        string "Codec board type"
+        default "ESP32_S3_BOX_3"
+    config LK_EXAMPLE_SPEAKER_VOLUME
+        int "Speaker volume (0-100)"
+        default 75
+        range 0 100
+    config BORGES_AGENT_ID
+        string "ElevenLabs agent ID"
+        default ""
+    config BORGES_SITE
+        string "Website the agent is locked to, if any (https://...)"
+        default ""
+    config BORGES_CHARACTER
+        bool "Show the character on the screen"
+        default n
+    config BORGES_FACE
+        bool "Draw only the eyes and the moustache light, for the case with the moustache cut-out"
+        depends on BORGES_CHARACTER
+        default n
+endmenu

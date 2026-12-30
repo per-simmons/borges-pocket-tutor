@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lesson notes</title>
+<link rel="icon" href="https://YOUR-SITE.vercel.app/borges.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@400..800&family=Chango&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2A0A3C;--celeste:#62CBFF;--milk:#FFF6FA;--pad:clamp(20px,5vw,80px)}
+*{box-sizing:border-box;margin:0}
+body{font:500 19px/1.5 "Asap","Trebuchet MS",sans-serif;color:var(--ink);background:var(--celeste);min-height:100vh}
+h1,h2{font-family:"Chango","Arial Black",sans-serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,80px);line-height:1}
+h2{font-size:clamp(22px,2.4vw,32px);line-height:1.15}
+header{padding:clamp(32px,5vw,64px) var(--pad) 32px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px}
+header p{margin-top:12px;font-weight:600}
+nav{display:flex;gap:26px}
+a{color:inherit;font-weight:700;text-underline-offset:4px;text-decoration-thickness:3px}
+a:focus-visible{outline:4px solid var(--ink);outline-offset:4px;border-radius:6px}
+#notes{list-style:none;padding:0 var(--pad) 90px;display:grid;gap:22px}
+#notes li{background:var(--milk);border:5px solid var(--ink);border-radius:28px;padding:clamp(20px,2.6vw,36px);display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:14px 48px}
+#notes li.empty{display:block;font-weight:600}
+.at{display:block;font-weight:600;margin-top:8px}
+.body{display:grid;gap:18px;max-width:42em}
+.body h3{font-size:19px;font-weight:800}
+.body p{white-space:pre-line;overflow-wrap:anywhere}
+@media (max-width:760px){#notes li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Lesson notes</h1><p id="count" role="status">Loading your notes…</p></div>
+  <nav><a id="cards" href="#">Flashcards</a><a href="https://YOUR-SITE.vercel.app/" rel="noreferrer">Call Borges</a></nav>
+</header>
+<main><ol id="notes"></ol></main>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const day = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+const here = location.pathname.replace(/\/$/, '');
+$('#cards').href = here.replace('/notes/', '/cards/');
+let last = '';
+function lesson(l) {
+  const at = new Date(l.created_at), li = el('li'), when = el('div'), h = el('h2'), t = el('time', '', day.format(at)), body = el('div', 'body');
+  t.dateTime = l.created_at; h.append(t); when.append(h, el('span', 'at', time.format(at)));
+  const part = (title, txt) => { const d = el('div'); d.append(el('h3', '', title), el('p', '', txt)); body.append(d); };
+  part('What we talked about', l.notes);
+  if (l.trouble) part('What I had trouble with', l.trouble);
+  li.append(when, body); return li;
+}
+async function load() {
+  try {
+    const r = await fetch(here + '/data', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const raw = await r.text(); if (raw === last) return; last = raw;
+    const { lessons } = JSON.parse(raw);
+    $('#count').textContent = lessons.length ? `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}, newest first.` : 'No lessons yet.';
+    $('#notes').replaceChildren(...(lessons.length ? lessons.map(lesson) : [el('li', 'empty', 'Tell Borges “we’re done” at the end of a lesson and his recap will show up here.')]));
+  } catch { if (!last) $('#count').textContent = 'Your notes didn’t load. Check your connection; the page will keep trying.'; }
+}
+load();
+setInterval(() => document.hidden || load(), 10000);
+document.addEventListener('visibilitychange', () => document.hidden || load());
+</script>
+</body>
+</html>
